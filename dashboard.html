@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demo Dashboard｜TFT 互動體驗（提案示意）</title>
+<link rel="icon" type="image/svg+xml" href="assets/svg/favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .dash{max-width:760px;margin:0 auto;padding:20px 20px 40px}
+  .dash h1{font-size:28px;font-weight:900;margin:8px 0 4px}
+  .modes{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+  .modes button{flex:1;min-width:150px;min-height:48px;border-radius:99px;border:2.5px solid var(--ink);background:#fff;font-weight:800;box-shadow:0 3px 0 var(--ink)}
+  .modes button[aria-pressed="true"]{background:var(--pink);color:#fff;border-color:var(--pink-d);box-shadow:0 3px 0 var(--pink-d)}
+  .banner{border-radius:16px;padding:10px 14px;font-weight:700;font-size:14px;margin:8px 0 16px;border:2px dashed}
+  .banner.demo{background:var(--yellow);border-color:var(--yellow-d);color:#6a5000}
+  .banner.local{background:var(--pink-l);border-color:var(--pink);color:var(--pink-d)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:#fff;border:2.5px solid var(--ink);border-radius:22px;padding:14px 16px;box-shadow:4px 5px 0 rgba(69,69,69,.14)}
+  .stat small{display:block;font-size:13px;font-weight:700;color:var(--ink-soft)}
+  .stat b{font-size:34px;font-weight:900;line-height:1.2;color:var(--pink)}
+  .panel{background:#fff;border:2.5px solid var(--ink);border-radius:24px;padding:16px 18px;margin-top:16px;box-shadow:4px 5px 0 rgba(69,69,69,.14)}
+  .panel h2{font-size:18px;font-weight:900;margin:0 0 2px}
+  .panel .note{margin-bottom:10px}
+  .bar{display:grid;grid-template-columns:minmax(110px,38%) 1fr 54px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+  .bar .track{height:20px;background:var(--pink-l);border-radius:99px;overflow:hidden}
+  .bar .fill{height:100%;background:var(--pink);border-radius:99px;min-width:2px}
+  .bar .v{font-weight:800;text-align:right}
+  .bar .l{line-height:1.4}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .tools .btn{width:auto;min-height:44px;font-size:14px;padding:8px 18px;box-shadow:none;border-width:2px}
+  .idea{background:var(--yellow);border-radius:18px;padding:12px 16px;margin-top:16px;font-weight:700}
+  .empty{color:var(--ink-soft);font-size:14px;padding:6px 0}
+  a.back-link{font-size:14px;font-weight:700;color:var(--pink-d)}
+</style>
+</head>
+<body>
+<div class="dash">
+  <a class="back-link" href="index.html">← 回到互動體驗</a>
+  <h1>Demo Dashboard</h1>
+  <p class="note">展示遊戲蒐集的匿名資料，未來如何轉化為第二則社群內容。此頁不在玩家主要流程中。</p>
+  <div class="modes" role="group" aria-label="資料模式">
+    <button type="button" id="mLocal" aria-pressed="true">本機實際測試數據</button>
+    <button type="button" id="mDemo" aria-pressed="false">假設數據（展示模式）</button>
+  </div>
+  <div id="banner"></div>
+  <div class="cards" id="cards"></div>
+  <div id="panels"></div>
+  <div class="idea" id="idea"></div>
+  <div class="tools" id="tools"></div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

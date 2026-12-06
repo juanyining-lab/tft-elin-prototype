@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>如果你是老師，你會怎麼做？｜TFT 互動體驗（提案示意）</title>
+<meta name="description" content="給自己 3 分鐘，探索成為老師的另一種可能。成為老師，不是一個人的事。（行銷提案示意，非 TFT 官方網站）">
+<meta name="theme-color" content="#FFFAF2">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="assets/svg/favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<noscript><p style="padding:24px">此互動體驗需要啟用 JavaScript。</p></noscript>
+<div class="app" id="shell">
+  <header class="topbar">
+    <div class="topbar-row">
+      <button class="back" id="backBtn" type="button" aria-label="返回上一頁" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="brand"><i aria-hidden="true"></i><span id="brandText">如果你是老師，你會怎麼做？</span></div>
+      <div class="step" id="stepText" aria-hidden="true"></div>
+    </div>
+    <div class="progress" role="progressbar" aria-label="旅程進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><b id="progressBar"></b></div>
+  </header>
+  <main id="app" tabindex="-1" aria-live="polite"></main>
+  <footer class="footer" id="footer"></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="overlayRoot"></div>
+<script src="js/config.js"></script>
+<script src="js/match.js"></script>
+<script src="js/tracker.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
