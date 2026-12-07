@@ -20,14 +20,33 @@
     storageKeys: { session: "tft_game_session_v1", events: "tft_game_events_v1" }
   };
 
+  /* ---------- illustrations：所有插畫路徑集中管理，替換圖片只需改這裡 ---------- */
+  const illustrations = {
+    home: { src: "assets/img/crossroad.png", alt: "手繪插畫：背著粉紅背包的年輕人，站在岔路口抬頭思考" },
+    background: { src: "assets/img/trio.png", alt: "手繪插畫：三位不同背景的年輕人面帶笑容" },
+    transition: { src: "assets/img/transition-classroom.webp", alt: "手繪插畫：背著桃紅色背包的年輕老師，站在教室門口望向教室" },
+    scenario_1: { src: "assets/img/scenario-teaching.webp", alt: "手繪插畫：老師彎身觀察三位孩子各自不同的學習狀況" },
+    scenario_2: { src: "assets/img/scenario-student.webp", alt: "手繪插畫：一位孩子在課堂上托腮望向窗外" },
+    scenario_3: { src: "assets/img/scenario-wellbeing.webp", alt: "手繪插畫：夜晚仍在桌前備課、略顯疲憊的老師" },
+    support_mentor: { src: "assets/img/support-mentor.webp", alt: "手繪插畫：年輕老師與資深老師共同檢視教材" },
+    support_teaching: { src: "assets/img/support-teaching.webp", alt: "手繪插畫：三位老師共同討論教案" },
+    support_peer: { src: "assets/img/support-peer.webp", alt: "手繪插畫：年輕夥伴輕鬆交流與陪伴" },
+    support_wellbeing: { src: "assets/img/support-wellbeing.webp", alt: "手繪插畫：兩位成人進行支持性的談話" },
+    persona_A: { src: "assets/img/persona-an.webp", alt: "小安學姐的手繪肖像（示意人物）" },
+    persona_B: { src: "assets/img/persona-zhe.webp", alt: "阿哲學長的手繪肖像（示意人物）" },
+    persona_C: { src: "assets/img/persona-qing.webp", alt: "小晴學姐的手繪肖像（示意人物）" },
+    persona_D: { src: "assets/img/persona-yu.webp", alt: "阿宇學長的手繪肖像（示意人物）" },
+    cta: { src: "assets/img/mentor-pair.png", alt: "手繪插畫：學姐帶著學妹，一起望向遠方" }
+  };
+
   /* ---------- 首頁 ---------- */
   const home = {
     kicker: "TFT 互動體驗",
     title: ["如果你是老師，", "你會怎麼做？"],
     subtitle: "成為老師，是一段什麼樣的旅程？",
     body: [
-      "想像一下，你即將走進一間教室，成為一名新手老師。",
-      "面對孩子們不同的學習需求、陌生的教學現場，以及生活中的種種挑戰，你會做出什麼樣的選擇？",
+      "想像一下，你即將走進教室，成為一名新手老師。",
+      "面對教學與生活中的各種挑戰，你會做出什麼樣的選擇？",
       "給自己 3 分鐘，探索另一種可能。"
     ],
     cta: "開始我的旅程 →",
@@ -55,7 +74,7 @@
       note: "帶著疑問出發，也是很自然的事。",
       type: "multi",
       max: 2,
-      hint: "最多可選 2 項；先選的會優先參考。",
+      hint: "選出你最在意的 1–2 件事。",
       options: [
         { id: "ability", label: "擔心自己沒有足夠的教學能力" },
         { id: "kids", label: "不知道如何與孩子相處" },
@@ -65,8 +84,8 @@
       ]
     },
     transition: {
-      title: "準備好了嗎？",
-      body: "接下來，你將成為一名初入教學現場的老師。",
+      title: "你的第一堂課，即將開始。",
+      body: "帶著期待，也帶著一點不確定，你走進了教室。",
       cta: "走進教室 →"
     },
     scenarios: [
@@ -74,7 +93,7 @@
         id: "scenario_1",
         kind: "教學現場",
         time: "開學第一週",
-        scene: "assets/svg/scene-1.svg",
+        scene: "scenario_1",
         description: [
           "你精心準備了一堂課，卻發現孩子們有著截然不同的學習需求。",
           "有些孩子已經能夠獨立完成練習，有些孩子卻還跟不上課程進度。",
@@ -92,7 +111,7 @@
         id: "scenario_2",
         kind: "教學現場",
         time: "開學一個月後",
-        scene: "assets/svg/scene-2.svg",
+        scene: "scenario_2",
         description: [
           "班上一位孩子最近經常在課堂上分心，也不太願意參與活動。",
           "你嘗試提醒他幾次，情況卻沒有明顯改變。",
@@ -110,7 +129,7 @@
         id: "scenario_3",
         kind: "照顧自己",
         time: "成為老師的第三個月",
-        scene: "assets/svg/scene-3.svg",
+        scene: "scenario_3",
         description: [
           "這段時間，你努力備課、處理班級事務，也逐漸適應新的生活環境。",
           "但最近的你開始感到疲憊，有時甚至懷疑自己是不是做得不夠好。",
@@ -129,107 +148,58 @@
 
   /* ---------- supportResources（支持類型：插畫與標籤；名稱／內容為提案示意） ---------- */
   const supportResources = {
-    supervision: { label: "教學督導", illustration: "assets/svg/support-supervision.svg", alt: "兩位老師共同討論教材" },
-    strategy: { label: "教學策略", illustration: "assets/svg/support-strategy.svg", alt: "筆記本、教材與教學討論" },
-    peer: { label: "同儕支持", illustration: "assets/svg/support-peer.svg", alt: "幾位夥伴坐在一起交流" },
-    mindful: { label: "心靈成長", illustration: "assets/svg/support-mindful.svg", alt: "溫暖的談話空間與陪伴意象" },
+    supervision: { label: "教學督導", illustration: "support_mentor" },
+    strategy: { label: "教學策略", illustration: "support_teaching" },
+    peer: { label: "同儕支持", illustration: "support_peer" },
+    mindful: { label: "心靈成長", illustration: "support_wellbeing" },
     disclaimer: "支持資源名稱與服務內容為提案示意，正式上線前須由 TFT 確認。"
   };
 
-  /* ---------- scenarioFeedback：scenarioId -> optionId ---------- */
+  /* ---------- scenarioFeedback：scenarioId -> optionId（title=標題、body=對選擇的簡短回應、resource=支持資源名稱、detail=具體支持方式）---------- */
   const scenarioFeedback = {
     scenario_1: {
-      A: {
-        title: "讓教學方法更貼近孩子的需求。",
-        body: "你選擇從調整教學方式開始。面對不同學習程度的孩子，嘗試設計不同難度的教材，可能是值得探索的方向。",
-        supportType: "supervision",
-        resource: "教學督導與諮詢",
-        detail: "你可以與教學督導討論課程設計、孩子的學習狀況，以及如何調整教學策略，不必獨自摸索每一種方法。"
-      },
-      B: {
-        title: "先理解孩子，再找到適合的方法。",
-        body: "你選擇先理解孩子的學習需求。孩子跟不上進度，可能有不同的原因，了解這些差異有助於你找到更合適的教學方式。",
-        supportType: "strategy",
-        resource: "教學策略討論與專業學習",
-        detail: "透過教學督導及專業學習資源，你可以和夥伴一起討論如何觀察孩子的學習狀況，並將觀察轉化為教學調整。"
-      },
-      C: {
-        title: "別人的經驗，也能成為你的起點。",
-        body: "你選擇向其他老師學習。不同老師累積的經驗，可以提供你更多理解問題與嘗試新方法的角度。",
-        supportType: "peer",
-        resource: "同儕支持與教學交流",
-        detail: "透過與其他 TFT 成員及教學夥伴的交流，你可以分享自己的困難、參考不同做法，再找到適合自己班級的教學方式。"
-      }
+      A: { title: "讓教學更貼近孩子的需求。", body: "你選擇調整教學方式，讓不同學習進度的孩子都有機會跟上。", supportType: "supervision", resource: "教學督導與諮詢",
+           detail: "你不必一個人重新設計整份教材。教學督導可以陪你檢視孩子的學習狀況、討論教材調整方向，讓你更有方向地準備下一堂課。" },
+      B: { title: "先理解孩子，再找到適合的方法。", body: "你選擇先了解孩子遇到的困難，而不是急著改變教學進度。", supportType: "strategy", resource: "教學策略討論與專業學習",
+           detail: "你可以與教學督導及夥伴討論如何觀察孩子的學習狀況，將這些觀察轉化為具體的教學調整。" },
+      C: { title: "別人的經驗，也能成為你的起點。", body: "你選擇從其他老師的經驗中，尋找新的教學方向。", supportType: "peer", resource: "同儕支持與教學交流",
+           detail: "當你不知道下一堂課該怎麼調整時，可以與夥伴分享遇到的困難、交流教材及教學經驗，再找到適合自己班級的方式。" }
     },
     scenario_2: {
-      A: {
-        title: "理解孩子，可能需要從傾聽開始。",
-        body: "你選擇創造一個與孩子對話的機會。透過傾聽，你或許能更了解孩子的感受，以及他在學習過程中遇到的困難。",
-        supportType: "supervision",
-        resource: "教學督導與班級經營支持",
-        detail: "你可以透過專業討論，探索如何與孩子建立信任、理解行為背後的需求，以及適合的溝通方式。"
-      },
-      B: {
-        title: "換一種方式，讓孩子有機會參與。",
-        body: "你選擇從課堂設計著手。不同的活動形式，可能為孩子創造更多參與及表達自己的機會。",
-        supportType: "strategy",
-        resource: "教學策略交流",
-        detail: "你可以與教學督導及同儕討論不同的活動設計，並透過觀察與反思，逐步找到適合班級的方式。"
-      },
-      C: {
-        title: "從不同角度，拼湊更完整的理解。",
-        body: "你選擇與熟悉孩子的老師交流。透過不同教育工作者的觀察，你可能更全面地理解孩子的需求。",
-        supportType: "peer",
-        resource: "同儕支持與教學諮詢",
-        detail: "當你遇到難以獨自理解的情況時，可以透過與校內老師及 TFT 夥伴的討論，整理自己的觀察，探索後續的行動。"
-      }
+      A: { title: "理解孩子，從傾聽開始。", body: "你選擇透過對話，了解孩子的感受與需求。", supportType: "supervision", resource: "教學督導與班級經營支持",
+           detail: "如果你不知道該如何開啟對話，可以與教學督導討論孩子的狀況，一起探索適合的溝通及班級經營方式。" },
+      B: { title: "換一種方式，讓孩子有機會參與。", body: "你選擇從課堂設計著手，創造更多參與的可能。", supportType: "strategy", resource: "教學策略交流",
+           detail: "你可以與夥伴共同討論活動設計、交流不同教學方法，並根據孩子的反應持續調整。" },
+      C: { title: "從不同角度，更完整地理解孩子。", body: "你選擇結合其他老師的觀察，了解孩子的處境。", supportType: "peer", resource: "同儕支持與教學諮詢",
+           detail: "除了與校內老師交流，你也可以和 TFT 夥伴一起整理觀察、討論困難，探索接下來可以採取的行動。" }
     },
     scenario_3: {
-      A: {
-        title: "照顧自己，也是教學旅程的一部分。",
-        body: "你選擇重新整理工作與生活的節奏。辨識自己的負荷、調整優先順序，是一項需要持續練習的能力。",
-        supportType: "peer",
-        resource: "成員支持與經驗交流",
-        detail: "你可以和夥伴交流時間安排及工作負荷的經驗，探索更適合自己的生活與工作節奏。"
-      },
-      B: {
-        title: "有人理解你的感受，也是一種支持。",
-        body: "你選擇與夥伴分享自己的困難。當彼此有相似的經歷時，交流可以幫助你重新理解自己的處境。",
-        supportType: "peer",
-        resource: "同儕支持",
-        detail: "透過成員之間的交流與陪伴，你可以分享困難、聽見不同經驗，也不必將所有壓力留給自己。"
-      },
-      C: {
-        title: "尋求支持，不代表你做得不夠好。",
-        body: "你選擇主動照顧自己的心理狀態。當工作與生活的壓力逐漸累積，尋求適當的專業協助是一種合理的選擇。",
-        supportType: "mindful",
-        resource: "心靈成長相關資源",
-        detail: "透過適當的心理支持及成長資源，你可以有機會整理自己的情緒、理解壓力來源，並探索照顧自己的方式。"
-      }
+      A: { title: "照顧自己，也是教學的一部分。", body: "你選擇重新整理工作與生活的節奏，辨識自己的負荷。", supportType: "peer", resource: "成員支持與經驗交流",
+           detail: "當備課與生活讓你感到疲憊時，可以和夥伴交流時間安排、工作優先順序及調整經驗，探索適合自己的節奏。" },
+      B: { title: "有人理解你的感受，也是一種支持。", body: "你選擇與有相似經歷的夥伴分享自己的困難。", supportType: "peer", resource: "同儕支持",
+           detail: "透過與其他成員交流，你可以說出遇到的困難、聽見不同經驗，不必將所有壓力都留給自己。" },
+      C: { title: "尋求支持，不代表你做得不夠好。", body: "你選擇主動照顧自己的心理狀態。", supportType: "mindful", resource: "心靈成長相關資源",
+           detail: "透過適當的心理支持及成長資源，你可以有機會整理自己的情緒、理解壓力來源，探索照顧自己的方式。" }
     }
   };
 
-  /* ---------- 支持卡互動文案 ---------- */
+  /* ---------- 支持卡文案 ---------- */
   const supportUI = {
     resourceTag: "TFT 支持資源（示意）",
-    expandBtn: "看看這項資源如何幫助我",
-    collapsedHint: "點開看看，這項資源可以怎麼陪你"
+    howLabel: "你可以這樣被支持"
   };
 
   /* ---------- 轉場（配對前） ---------- */
   const bridge = {
-    lines: [
-      "每個人的選擇都不一樣。",
-      "但在你之前，也有人帶著相似的疑問出發。",
-      "讓我們一起遇見一位曾經和你站在相似起點的學長姐。"
-    ],
+    title: "曾經，也有人和你有一樣的疑問。",
+    body: "在你之前，有人帶著相似的背景與顧慮，踏出了第一步。",
     cta: "遇見我的學長姐 →"
   };
 
   /* ---------- personas（虛構人物；video 欄位預留未來替換為真實訪談影片） ---------- */
   const personas = {
     A: {
-      id: "A", name: "小安學姐", portrait: "assets/svg/persona-a.svg",
+      id: "A", name: "小安學姐", portrait: "persona_A",
       tags: ["非教育科系出身", "沒有正式教學經驗", "擔心教學能力"],
       backgrounds: ["non_edu"], concern: "ability",
       worry: "我大學念的不是教育相關科系。決定申請之前，我一直在想，沒有學過怎麼教書的我，真的有能力站在教室裡嗎？",
@@ -238,7 +208,7 @@
       video: { src: null, poster: null, note: "正式版本預計置入真實訪談影片" }
     },
     B: {
-      id: "B", name: "阿哲學長", portrait: "assets/svg/persona-b.svg",
+      id: "B", name: "阿哲學長", portrait: "persona_B",
       tags: ["教育相關背景", "擔心班級經營", "不確定如何與孩子相處"],
       backgrounds: ["edu"], concern: "kids",
       worry: "雖然曾經接觸教育相關知識，但真正想到要面對一整個班級的孩子時，我還是很沒有信心。",
@@ -247,7 +217,7 @@
       video: { src: null, poster: null, note: "正式版本預計置入真實訪談影片" }
     },
     C: {
-      id: "C", name: "小晴學姐", portrait: "assets/svg/persona-c.svg",
+      id: "C", name: "小晴學姐", portrait: "persona_C",
       tags: ["跨領域背景", "擔心工作壓力", "在意生活平衡"],
       backgrounds: ["cross"], concern: "stress",
       worry: "我很認同教育平權的理念，但也擔心自己無法負荷教學工作的壓力。我不確定熱情能不能支持我走完兩年。",
@@ -256,7 +226,7 @@
       video: { src: null, poster: null, note: "正式版本預計置入真實訪談影片" }
     },
     D: {
-      id: "D", name: "阿宇學長", portrait: "assets/svg/persona-d.svg",
+      id: "D", name: "阿宇學長", portrait: "persona_D",
       tags: ["非教育科系出身", "對未來職涯迷惘", "探索不同可能"],
       backgrounds: ["non_edu"], concern: "career",
       worry: "畢業的時候，我其實不知道自己想做什麼。我對教育議題有興趣，卻不確定這是不是我真正想走的方向。",
@@ -274,7 +244,9 @@
     resultSub: "根據你的背景、顧慮與選擇，我們為你找到一位具有相似經歷的學長姐。",
     sections: { similar: "你們相似的地方", worry: "當初的顧慮", support: "曾經獲得的支持", quote: "想對你說的話" },
     playLabel: "聽聽學長姐怎麼說",
-    storyCards: ["worry", "support", "quote"]
+    coverNote: "目前為文字故事示意，並非實際訪談影片。",
+    storyOrder: ["worry", "support", "quote"],
+    storyNext: "前往最後一步 →"
   };
 
   /* ---------- matchingRules（規則式、可解釋；分數不顯示於前端） ---------- */
@@ -314,10 +286,10 @@
   const cta = {
     title: ["成為老師，", "不是一個人的事。"],
     body: [
-      "你不需要現在就決定自己的未來，也不需要準備好所有問題的答案。",
+      "你不需要現在就決定自己的未來。",
       "如果這段旅程讓你對 TFT 多了一點好奇，不妨給自己一個機會，更進一步認識這個計畫。"
     ],
-    primary: "踏出我的第一步 →",
+    primary: "踏出第一步，認識 TFT →",
     primaryNote: "前往 TFT 計畫網站註冊",
     secondary: "重新體驗",
     share: "分享這個互動體驗",
@@ -325,7 +297,7 @@
     copied: "已複製網址，歡迎分享給朋友。"
   };
 
-  const api = { siteConfig, home, questions, supportResources, supportUI, scenarioFeedback, bridge, personas, personaUI, matchingRules, cta };
+  const api = { siteConfig, illustrations, home, questions, supportResources, supportUI, scenarioFeedback, bridge, personas, personaUI, matchingRules, cta };
   root.TFT_CONFIG = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

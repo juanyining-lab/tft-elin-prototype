@@ -4,13 +4,16 @@
   const C = window.TFT_CONFIG, Q = C.questions;
   const $ = function (s) { return document.querySelector(s); };
   const esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-  let mode = "local";
+  let mode = "demo"; // 預設顯示假設數據（方便面試展示）；網址加 #local 可切到本機數據
 
-  /* ---- 假設數據（示意，非真實統計）---- */
+  /* ---- 假設數據（示意，非真實統計）----
+   * 來源標示：「簡報 Content 2」= 提案簡報第 7 頁（圖片及數據皆為示意）：267 位參與者、72% / 51% / 37%。
+   * 其餘（教育背景、情境、人物、完成與點擊次數）簡報未提供，本頁標為「補充假設」；
+   * 職涯迷惘、無顧慮的比例簡報未提供，不填數字。 */
   const DEMO = {
     starts: 267, completes: 192, registrations: 58, answeredConcerns: 267,
     education: { edu: 24, non_edu: 58, cross: 18 }, // %
-    concerns: { ability: 72, kids: 51, stress: 37, career: 29, none: 6 }, // %（複選，加總可超過 100%）
+    concerns: { ability: 72, kids: 51, stress: 37, career: null, none: null }, // %（簡報 Content 2；複選，加總可超過 100%）
     scenarios: {
       scenario_1: { A: 34, B: 41, C: 25 },
       scenario_2: { A: 38, B: 27, C: 35 },
@@ -56,9 +59,10 @@
   }
 
   function bars(items, data, suffix) {
-    const vals = items.map(function (i) { return data[i.id] || 0; });
-    const max = Math.max.apply(null, vals.concat([1]));
+    const vals = items.map(function (i) { return data[i.id] == null ? null : data[i.id]; });
+    const max = Math.max.apply(null, vals.map(function (v) { return v || 0; }).concat([1]));
     return items.map(function (i, k) {
+      if (vals[k] === null) return '<div class="bar"><span class="l">' + esc(i.label) + '</span><span class="track" aria-hidden="true"></span><span class="v" style="font-weight:600;color:var(--ink-soft);font-size:12px">未提供</span></div>';
       return '<div class="bar"><span class="l">' + esc(i.label) + '</span><span class="track" aria-hidden="true"><span class="fill" style="display:block;width:' + Math.round(vals[k] / (suffix === "scale" ? max : 100) * 100) + '%"></span></span><span class="v">' + vals[k] + "%</span></div>";
     }).join("");
   }
@@ -74,18 +78,22 @@
       ? '<div class="banner demo">【假設數據・展示模式】以下數字為示意用的假設資料（267 位參與者等），並非真實統計，也不包含本機測試紀錄。</div>'
       : '<div class="banner local">【本機實際測試數據】僅代表「此瀏覽器」的測試紀錄（共 ' + ev.length + ' 筆事件），不是跨使用者的真實統計。</div>';
     const rate = d.starts ? Math.round(d.completes / d.starts * 100) : 0;
+    const SRC = demo ? "｜來源：簡報 Content 2（示意）" : "";
+    const ASM = demo ? "｜補充假設（簡報未提供）" : "";
     $("#cards").innerHTML = [["遊戲開始次數", d.starts], ["遊戲完成次數", d.completes], ["完成率", rate + "%"], ["註冊 CTA 點擊", d.registrations]]
       .map(function (c) { return '<div class="stat"><small>' + c[0] + "</small><b>" + c[1] + "</b></div>"; }).join("");
-    const nBg = demo ? "n = " + d.starts : "n = " + d._nBg, nCo = demo ? "n = " + d.starts : "n = " + d._nCo;
+    const nBg = demo ? "分母：267 位參與者" + ASM : "分母：此瀏覽器完成背景題的遊玩次數 n = " + d._nBg;
+    const nCo = demo ? "分母：267 位參與者" + SRC : "分母：此瀏覽器完成顧慮題的遊玩次數 n = " + d._nCo;
     let html = "";
     html += panel("玩家教育背景分布", nBg, bars(Q.background.options, d.education));
-    html += panel("玩家最常選擇的顧慮", "複選題（最多 2 項），百分比加總可能超過 100%・" + nCo, bars(Q.concerns.options, d.concerns));
+    html += panel("玩家最常選擇的顧慮", "複選題（最多 2 項），百分比加總可能超過 100%｜" + nCo + (demo ? "；「職涯迷惘」「目前沒有特別的顧慮」簡報未提供數字" : ""), bars(Q.concerns.options, d.concerns));
     Q.scenarios.forEach(function (s) {
-      const n = demo ? d.starts : d.scenarios[s.id]._n;
-      html += panel("各情境選項分布｜" + s.time, "n = " + n, bars(s.options, d.scenarios[s.id]));
+      const n = demo ? "分母：267 位參與者" + ASM : "分母：此瀏覽器作答此題的遊玩次數 n = " + d.scenarios[s.id]._n;
+      html += panel("各情境選項分布｜" + s.time, n, bars(s.options, d.scenarios[s.id]));
     });
     const pItems = Object.keys(C.personas).map(function (k) { return { id: k, label: C.personas[k].name + "（示意人物）" }; });
-    html += panel("學長姐配對結果分布", demo ? "n = " + d.completes : "n = " + d._nP, bars(pItems, d.personas));
+    html += panel("學長姐配對結果分布", demo ? "分母：192 位完成遊戲者" + ASM : "分母：此瀏覽器看到配對結果的遊玩次數 n = " + d._nP, bars(pItems, d.personas));
+    html += '<p class="note" style="margin-top:14px">※ 「註冊 CTA 點擊次數」只代表有人點了前往 TFT 官網的按鈕，不等於實際完成註冊人數。</p>';
     $("#panels").innerHTML = html;
     $("#idea").innerHTML = demo
       ? "社群內容 2 示意標題：「72% 的人擔心自己沒有足夠的教學能力——原來，不只我這樣想！」（以上為假設數據示意）"
@@ -99,6 +107,6 @@
   function readEvents() { try { return JSON.parse(localStorage.getItem(C.siteConfig.storageKeys.events)) || []; } catch (e) { return []; } }
   $("#mLocal").addEventListener("click", function () { mode = "local"; render(); });
   $("#mDemo").addEventListener("click", function () { mode = "demo"; render(); });
-  if (location.hash === "#demo") mode = "demo";
+  if (location.hash === "#local") mode = "local";
   render();
 })();

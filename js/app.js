@@ -11,7 +11,7 @@
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function fresh() {
-    return { screen: "home", bg: null, concerns: [], sel: {}, conf: {}, opened: {}, storyStep: 1, fired: {}, startedAt: null, runId: null };
+    return { screen: "home", bg: null, concerns: [], sel: {}, conf: {}, fired: {}, startedAt: null, runId: null };
   }
   let state = fresh();
   let loadedFromSession = false;
@@ -60,6 +60,15 @@
     }).join("") + "</div>";
   }
 
+  /* 插畫：路徑與替代文字集中在 config.js 的 illustrations */
+  function ill(key, cls, extra) {
+    const i = C.illustrations[key];
+    return '<img' + (cls ? ' class="' + cls + '"' : "") + ' src="' + i.src + '" alt="' + esc(i.alt) + '" decoding="async" ' + (extra || "") + ">";
+  }
+  /* 引言只在逗號／句號處換行，避免把詞拆開或留下孤字 */
+  function phrases(t) { return t.split(/(?<=[，。！？])/).filter(Boolean).map(function (x) { return '<span class="ph">' + esc(x) + "</span>"; }).join(""); }
+  function titleLines(t) { const k = t.indexOf("，"); return k === -1 ? esc(t) : esc(t.slice(0, k + 1)) + "<br><em>" + esc(t.slice(k + 1)) + "</em>"; }
+
   const screens = {
     home: function () {
       const h = C.home;
@@ -67,14 +76,14 @@
         '<span class="kicker">' + esc(h.kicker) + "</span>" +
         '<h1 class="h1" tabindex="-1">' + esc(h.title[0]) + "<br><em>" + esc(h.title[1]) + "</em></h1>" +
         '<p class="sub">' + esc(h.subtitle) + "</p>" +
-        '<div class="art hero"><img src="assets/img/crossroad.png" alt="手繪插畫：背著粉紅背包的年輕人，站在岔路口抬頭思考" width="900" height="601"></div>' +
+        '<div class="art hero">' + ill("home", "", 'width="900" height="601"') + "</div>" +
         h.body.map(function (t) { return '<p class="lead">' + esc(t) + "</p>"; }).join("") +
-        '<div class="actions">' + btn("start", esc(h.cta), "primary") + '<p class="btn-note">' + esc(h.meta) + "</p></div></section>";
+        '<div class="actions"><p class="btn-note meta">' + esc(h.meta) + "</p>" + btn("start", esc(h.cta), "primary") + "</div></section>";
     },
     bg: function () {
       const q = Q.background;
       return '<section class="screen"><span class="tag pink">' + esc(q.label) + "</span>" +
-        '<div class="art small"><img src="assets/img/trio.png" alt="手繪插畫：三位不同背景的年輕人面帶笑容" width="1000" height="667"></div>' +
+        '<div class="art small">' + ill("background", "", 'width="1000" height="667"') + "</div>" +
         '<h2 class="h2" id="qtitle" tabindex="-1">' + esc(q.title) + "</h2>" +
         options(q.options, "single", state.bg) +
         '<p class="helper">' + esc(q.note) + "</p>" +
@@ -91,73 +100,74 @@
     },
     transition: function () {
       const t = Q.transition;
-      return '<section class="screen center"><div class="art hero"><img src="assets/img/phone-girl.png" alt="手繪插畫：背著背包的年輕人開心地看著手機裡的教室" width="900" height="680"></div>' +
-        '<h1 class="h1" tabindex="-1" style="margin-top:6px">' + esc(t.title) + "</h1>" +
+      return '<section class="screen"><figure class="photo story-open">' + ill("transition", "", 'width="756" height="500"') + "</figure>" +
+        '<h1 class="h1 t-title" tabindex="-1">' + titleLines(t.title) + "</h1>" +
         '<p class="lead" style="font-size:18px">' + esc(t.body) + "</p>" +
         '<div class="actions">' + btn("toS1", esc(t.cta), "primary") + "</div></section>";
     },
     scenario: function (i) {
       const s = scenarioAt(i), sel = state.sel[s.id] || null;
       return '<section class="screen"><div class="scenario-head"><span class="tag green">' + esc(s.kind) + '</span><span class="tag pink">' + esc(s.time) + "</span></div>" +
-        '<div class="scene"><img src="' + s.scene + '" alt="" width="400" height="240"></div>' +
+        '<figure class="photo scene">' + ill(s.scene, "", 'width="756" height="500"') + "</figure>" +
         '<div class="desc" id="qtitle" tabindex="-1">' + s.description.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" +
         options(s.options, "single", sel) +
         '<div class="actions">' + btn("confirmScenario", "確認我的選擇 →", "primary", sel ? "" : "disabled") + "</div></section>";
     },
     feedback: function (i) {
       const s = scenarioAt(i), opt = state.conf[s.id], f = C.scenarioFeedback[s.id][opt], res = C.supportResources[f.supportType];
-      const open = state.opened[s.id] === opt;
       const label = s.options.filter(function (o) { return o.id === opt; })[0].label;
       return '<section class="screen" data-fb="' + s.id + '">' +
-        '<p class="chosen fb-step">你的選擇：<b>' + esc(opt) + "．" + esc(label) + "</b></p>" +
-        '<div class="resp fb-step"><h2 class="h2" id="qtitle" tabindex="-1">' + esc(f.title) + "</h2><p>" + esc(f.body) + "</p></div>" +
-        '<div class="support-card fb-step d2"><span class="tag pink">' + esc(C.supportUI.resourceTag) + "</span>" +
-        '<div class="support-art"><img src="' + res.illustration + '" alt="' + esc(res.alt) + '" width="300" height="180"></div>' +
+        '<p class="chosen">你的選擇：<b>' + esc(opt) + "．" + esc(label) + "</b></p>" +
+        '<h2 class="h2" id="qtitle" tabindex="-1">' + esc(f.title) + "</h2>" +
+        '<p class="resp-text">' + esc(f.body) + "</p>" +
+        '<section class="support-card" aria-label="' + esc(C.supportUI.resourceTag) + '">' +
+        '<figure class="photo support">' + ill(res.illustration, "", 'width="736" height="480"') + "</figure>" +
+        '<span class="tag pink">' + esc(C.supportUI.resourceTag) + "</span>" +
         '<h3 class="support-name">' + esc(f.resource) + "</h3>" +
-        '<div id="exp-wrap">' + (open ? "" : '<p class="support-hint">' + esc(C.supportUI.collapsedHint) + "</p>" +
-          btn("expand", esc(C.supportUI.expandBtn), "", 'aria-expanded="false" aria-controls="sdetail"')) + "</div>" +
-        '<div class="support-detail' + (open ? " open" : "") + '" id="sdetail"><div><p>' + esc(f.detail) + "</p></div></div>" +
-        '<p class="support-note">' + esc(C.supportResources.disclaimer) + "</p></div>" +
-        '<div id="after">' + (open ? afterHtml(i, false) : "") + "</div></section>";
+        '<p class="support-body">' + esc(f.detail) + "</p>" +
+        '<p class="support-note">' + esc(C.supportResources.disclaimer) + "</p></section>" +
+        '<p class="pledge">' + esc(s.footer) + "</p>" +
+        '<div class="actions">' + btn("continueFb", esc(s.continueLabel), "primary") + "</div></section>";
     },
     bridge: function () {
       const b = C.bridge;
-      return '<section class="screen center"><svg class="sparkle" viewBox="0 0 64 28" aria-hidden="true"><g fill="none" stroke-width="4" stroke-linecap="round"><path d="M12 22L6 8" stroke="#E9B949"/><path d="M32 20V4" stroke="#D92565"/><path d="M52 22l6-14" stroke="#E9B949"/></g></svg>' +
-        '<div class="bridge-lines" id="qtitle" tabindex="-1">' + b.lines.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" +
+      return '<section class="screen"><h1 class="h2 bridge-title" id="qtitle" tabindex="-1">' + esc(b.title) + "</h1>" +
+        '<p class="lead">' + esc(b.body) + "</p>" +
+        '<div class="collage" aria-hidden="false">' + ["A", "B", "C", "D"].map(function (k, i) {
+          return '<figure class="polaroid r' + (i + 1) + '">' + ill("persona_" + k, "", 'width="730" height="480"') + "</figure>";
+        }).join("") + "</div>" +
         '<div class="actions">' + btn("toMatch", esc(b.cta), "primary") + "</div></section>";
     },
     match: function () {
       const r = result(), p = C.personas[r.personaId], U = C.personaUI;
       return '<section class="screen"><span class="tag pink">' + esc(C.siteConfig.brandShort) + "</span>" +
         '<h1 class="h2" id="qtitle" tabindex="-1" style="font-size:clamp(26px,7.4vw,32px)">' + esc(U.resultTitle) + "</h1>" +
-        '<p class="note" style="margin-bottom:2px">' + esc(U.resultSub) + "</p>" +
-        '<div class="p-card"><div class="p-top"><div class="p-photo"><img src="' + p.portrait + '" alt="' + esc(p.name) + '的手繪肖像（示意人物）" width="320" height="320"></div>' +
-        '<div><span class="badge">' + esc(U.badge) + '</span><div class="p-name">' + esc(p.name) + "</div></div></div>" +
+        '<p class="note" style="margin-bottom:12px">' + esc(U.resultSub) + "</p>" +
+        '<button type="button" class="cover" data-action="play" aria-label="' + esc(U.playLabel) + '：' + esc(p.name) + '的故事（文字故事示意）">' +
+        ill("persona_" + r.personaId, "", 'width="730" height="480"') +
+        '<span class="live">' + esc(U.badge) + '</span><span class="cv-pill"><span class="play">' + ARROW_PLAY + "</span>" + esc(U.playLabel) + "</span></button>" +
+        '<p class="cap">' + esc(U.coverNote) + esc(U.videoNote) + "</p>" +
+        '<div class="p-card"><div class="p-name">' + esc(p.name) + "</div>" +
         '<div class="chips">' + p.tags.map(function (t) { return '<span class="chip">' + esc(t) + "</span>"; }).join("") + "</div>" +
         '<div class="reason"><h3>' + esc(U.sections.similar) + "</h3><p>" + esc(r.reason) + "</p></div>" +
         '<p class="fiction"><span>※</span><span>' + esc(U.badge) + "・" + esc(U.fictionNote) + "</span></p></div>" +
-        '<div class="cover-wrap"><button type="button" class="cover" data-action="play" aria-label="' + esc(U.playLabel) + '：' + esc(p.name) + '的故事">' +
-        '<span class="cv-bg"></span><img src="' + p.portrait + '" alt="" width="320" height="320"><span class="play">' + ARROW_PLAY + "</span>" +
-        '<span class="live">示意封面</span><span class="cv-text"><small>' + esc(p.name) + "</small><strong>" + esc(U.playLabel) + "</strong></span></button>" +
-        '<p class="cap">' + esc(U.videoNote) + "</p></div>" +
         '<div class="actions">' + btn("play", esc(U.playLabel) + " →", "primary") + "</div></section>";
     },
     story: function () {
-      const r = result(), p = C.personas[r.personaId], U = C.personaUI, step = state.storyStep, keys = U.storyCards;
-      const cards = keys.slice(0, step).map(function (k, i) {
-        const last = k === "quote";
-        return '<div class="story-card' + (last ? " quote" : "") + '"' + (i === step - 1 ? "" : ' style="animation:none"') + '><span class="tag ' + (last ? "pink" : "") + '">' + esc(U.sections[k]) + "</span><p>" + (last ? "「" + esc(p[k]) + "」" : esc(p[k])) + "</p></div>";
+      const r = result(), p = C.personas[r.personaId], U = C.personaUI;
+      const video = p.video && p.video.src ? '<video controls playsinline preload="metadata" poster="' + esc(p.video.poster || "") + '" src="' + esc(p.video.src) + '" class="story-video"></video>' : "";
+      const secs = U.storyOrder.map(function (k) {
+        if (k === "quote") return '<blockquote class="story-quote"><span class="tag pink">' + esc(U.sections[k]) + "</span><p>" + phrases("「" + p[k] + "」") + "</p></blockquote>";
+        return '<section class="story-sec"><h3>' + esc(U.sections[k]) + "</h3><p>" + esc(p[k]) + "</p></section>";
       }).join("");
-      const next = step < keys.length;
-      const video = p.video && p.video.src ? '<video controls playsinline preload="metadata" poster="' + esc(p.video.poster || "") + '" src="' + esc(p.video.src) + '" style="width:100%;border-radius:20px;margin-top:12px"></video>' : "";
-      return '<section class="screen"><div class="story-who"><div class="p-photo"><img src="' + p.portrait + '" alt="' + esc(p.name) + '的手繪肖像" width="320" height="320"></div><div><span class="badge">' + esc(U.badge) + '</span><br><b id="qtitle" tabindex="-1">' + esc(p.name) + "的故事</b></div></div>" +
-        '<div class="dots" aria-hidden="true">' + keys.map(function (k, i) { return '<i class="' + (i < step ? "on" : "") + '"></i>'; }).join("") + "</div>" + video + cards +
-        '<p class="fiction" style="margin-top:14px"><span>※</span><span>' + esc(U.fictionNote) + "。" + esc(U.videoNote) + "</span></p>" +
-        '<div class="actions">' + (next ? btn("storyNext", "看下一則：" + esc(U.sections[keys[step]]) + " →", "primary") : btn("toCta", "繼續旅程 →", "primary")) + "</div></section>";
+      return '<section class="screen"><div class="story-who"><div class="p-photo">' + ill("persona_" + r.personaId, "", 'width="730" height="480"') + '</div><div><span class="badge">' + esc(U.badge) + '</span><br><b id="qtitle" tabindex="-1">' + esc(p.name) + "的故事</b></div></div>" +
+        video + secs +
+        '<p class="fiction" style="margin-top:6px"><span>※</span><span>' + esc(U.fictionNote) + "。" + esc(U.videoNote) + "</span></p>" +
+        '<div class="actions">' + btn("toCta", esc(U.storyNext), "primary") + "</div></section>";
     },
     cta: function () {
       const c = C.cta;
-      return '<section class="screen"><div class="art small cta-art"><img src="assets/img/mentor-pair.png" alt="手繪插畫：學姐帶著學妹，一起望向遠方" width="900" height="792"></div>' +
+      return '<section class="screen"><div class="art small cta-art">' + ill("cta", "", 'width="900" height="792"') + "</div>" +
         '<h1 class="h1" id="qtitle" tabindex="-1" style="font-size:clamp(32px,9vw,40px)">' + esc(c.title[0]) + "<br><em>" + esc(c.title[1]) + "</em></h1>" +
         c.body.map(function (t) { return '<p class="lead">' + esc(t) + "</p>"; }).join("") +
         '<div class="notice" id="notice" role="status" hidden></div>' +
@@ -165,12 +175,6 @@
         '<div class="secondary-row">' + btn("restart", esc(c.secondary), "ghost") + btn("share", esc(c.share), "ghost") + "</div></div></section>";
     }
   };
-
-  function afterHtml(i, animate) {
-    const s = scenarioAt(i);
-    return '<p class="pledge"' + (animate ? "" : ' style="animation:none"') + ">" + esc(s.footer) + "</p>" +
-      '<div class="actions">' + btn("continueFb", esc(s.continueLabel), "primary") + "</div>";
-  }
 
   /* ---------------- render ---------------- */
   function html() {
@@ -192,6 +196,7 @@
     if (dir !== "init") sec.classList.add("enter");
     if (dir === "back") sec.classList.add("back-dir");
     chrome();
+    $("#toast").classList.remove("show"); // 換頁時清除提示氣泡，避免殘留到下一頁
     window.scrollTo(0, 0);
     const h = main.querySelector("[tabindex='-1']");
     if (h) try { h.focus({ preventScroll: true }); } catch (e) {}
@@ -210,6 +215,10 @@
     if (sc in SC_SCREEN && !/fb$/.test(sc) && dir === "fwd") {
       T.track("scenario_viewed", { question_id: scenarioAt(SC_SCREEN[sc]).id });
     }
+    if (/^s\dfb$/.test(sc)) {
+      const sid = scenarioAt(SC_SCREEN[sc]).id, opt = state.conf[sid];
+      once("support_" + sid, opt, function () { T.track("support_viewed", { question_id: sid, option_id: opt, support_type: C.scenarioFeedback[sid][opt].supportType }); });
+    }
     if (sc === "match") {
       const r = result();
       once("match", r.personaId + JSON.stringify(answers()), function () { T.track("match_result_viewed", { matched_persona: r.personaId, education_background: state.bg, selected_concerns: state.concerns.join("|") }); });
@@ -217,7 +226,6 @@
     if (sc === "story") {
       const r = result();
       once("story_started", r.personaId, function () { T.track("story_started", { matched_persona: r.personaId }); });
-      if (state.storyStep >= C.personaUI.storyCards.length) once("story_completed", r.personaId, function () { T.track("story_completed", { matched_persona: r.personaId }); });
     }
     if (sc === "cta") {
       once("game_complete", state.runId, function () { T.track("game_complete", { matched_persona: result().personaId }); });
@@ -287,32 +295,19 @@
       const i = SC_SCREEN[state.screen], s = scenarioAt(i), sel = state.sel[s.id];
       if (!sel) return;
       if (state.conf[s.id] !== sel) {
-        state.conf[s.id] = sel; delete state.opened[s.id];
+        state.conf[s.id] = sel;
         T.track("scenario_answered", { question_id: s.id, option_id: sel, support_type: C.scenarioFeedback[s.id][sel].supportType, education_background: state.bg });
       }
       go(ORDER[idx() + 1]);
     },
-    expand: function (el) {
-      const i = SC_SCREEN[state.screen], s = scenarioAt(i), opt = state.conf[s.id];
-      state.opened[s.id] = opt; save();
-      T.track("support_viewed", { question_id: s.id, option_id: opt, support_type: C.scenarioFeedback[s.id][opt].supportType });
-      const det = $("#sdetail"); det.classList.add("open");
-      $("#exp-wrap").innerHTML = "";
-      $("#after").innerHTML = afterHtml(i, true);
-      setTimeout(function () { det.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); }, 60);
-      const a = $("#after .btn"); if (a) setTimeout(function () { try { a.focus({ preventScroll: true }); } catch (e) {} }, 380);
-    },
     continueFb: function () { go(ORDER[idx() + 1]); },
     toMatch: function () { go("match"); },
     play: function () { go("story"); },
-    storyNext: function () {
-      state.storyStep = Math.min(C.personaUI.storyCards.length, state.storyStep + 1); save();
-      const keep = window.scrollY; rerender(); window.scrollTo(0, keep);
-      if (state.storyStep >= C.personaUI.storyCards.length) once("story_completed", result().personaId, function () { T.track("story_completed", { matched_persona: result().personaId }); });
-      const cards = main.querySelectorAll(".story-card"); const last = cards[cards.length - 1];
-      if (last) setTimeout(function () { last.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); }, 60);
+    toCta: function () {
+      // 僅代表「完成故事頁流程」（點擊前往下一步），不代表確認玩家讀完所有內容
+      if (state.screen === "story") once("story_completed", result().personaId, function () { T.track("story_completed", { matched_persona: result().personaId }); });
+      go("cta");
     },
-    toCta: function () { go("cta"); },
     register: function () {
       T.track("registration_click", { matched_persona: result().personaId });
       const url = (S.registrationUrl || "").trim(), n = $("#notice");
